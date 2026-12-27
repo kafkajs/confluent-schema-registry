@@ -82,8 +82,8 @@ export default class JsonSchema implements Schema {
           const path = this.isOldAjvValidationError(err) ? err.dataPath : err.instancePath
           opts.errorHook([path], err.message ?? err.data, err.schema)
         }
-        return false
       }
+      return false
     }
     return true
   }
