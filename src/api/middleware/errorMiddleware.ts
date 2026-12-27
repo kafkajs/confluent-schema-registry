@@ -27,11 +27,11 @@ class ResponseError extends Error {
 
 const errorMiddleware: Middleware = ({ clientId }) => ({
   response: next =>
-    new Promise((resolve, reject) =>
-      next()
-        .then(resolve)
-        .catch((response: Response) => reject(new ResponseError(clientId ?? '', response))),
-    ),
+    next().catch((response: Response) => {
+      // Mappersmith uses 400 for transport failures as well as HTTP Bad Request.
+      const error = response.status() === 400 && response.error()
+      throw error || new ResponseError(clientId ?? '', response)
+    }),
 })
 
 export default errorMiddleware

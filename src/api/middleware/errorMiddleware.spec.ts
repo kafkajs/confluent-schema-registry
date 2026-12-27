@@ -35,6 +35,34 @@ describe('ErrorMiddleware', () => {
       })),
     })
 
+    it('preserves the original network error behind a synthetic 400', async () => {
+      const error = Object.assign(new Error('connection refused'), { code: 'ECONNREFUSED' })
+      const response = {
+        ...createResponse(error.message),
+        status: () => 400,
+        error: () => error,
+      }
+
+      await expect(
+        executedMiddleware.response(() => Promise.reject(response), undefined),
+      ).rejects.toBe(error)
+    })
+
+    it('keeps the status and message of a real HTTP 400', async () => {
+      const response = {
+        ...createResponse({ message: 'invalid subject' }),
+        status: () => 400,
+        error: () => null,
+      }
+
+      await expect(
+        executedMiddleware.response(() => Promise.reject(response), undefined),
+      ).rejects.toMatchObject({
+        status: 400,
+        message: `${middlewareParams.clientId} - invalid subject`,
+      })
+    })
+
     it('raise an error with message', async () => {
       const message = 'error message'
       const response = createResponse({ message })
